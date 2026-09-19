@@ -27,7 +27,7 @@ source:
     - patches/0002-geant4-config-honour-dataset-env-vars.patch
 
 build:
-  number: 1
+  number: 2
   skip:
     - win
     # The global pinning carries one clhep per supported Geant4 release; build
@@ -95,6 +95,13 @@ outputs:
         - ${{ stdlib('c') }}
       run:
         - ${{ pin_subpackage('geant4-qt-mutex', exact=True) }}
+        # Geant4Config.cmake calls find_dependency() for these, so anything
+        # running find_package(Geant4) needs their headers and CMake metadata.
+        # The run_exports only bring in libexpat/libzlib/libfreetype, which are
+        # the runtime libraries alone.
+        - expat
+        - freetype
+        - zlib
         - if: linux
           then: libgl-devel
         # GEANT4 data packages, versions are taken from:
@@ -151,9 +158,6 @@ outputs:
             - cmake
             - ninja
           run:
-            - expat
-            - freetype
-            - zlib
             - if: geant4_variant == "qt"
               then: qt6-main
             - if: linux
@@ -214,9 +218,6 @@ outputs:
             - cmake
             - ninja
           run:
-            - expat
-            - freetype
-            - zlib
             - if: geant4_variant == "qt"
               then: qt6-main
             - if: linux
